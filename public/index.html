@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pedidos AWS Local</title>
+    <style>
+      :root { color-scheme: light; font-family: Georgia, serif; background: #f2eee6; color: #17231d; }
+      body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 85% 10%, #e8c46a 0 12%, transparent 13%), #f2eee6; }
+      main { max-width: 780px; margin: auto; padding: 64px 24px; }
+      h1 { max-width: 520px; margin: 0 0 12px; font-size: clamp(2.5rem, 8vw, 5rem); line-height: .95; font-weight: 500; }
+      .intro { max-width: 570px; margin-bottom: 38px; font: 1.05rem/1.5 system-ui, sans-serif; }
+      section { background: #fffdf8; border: 1px solid #c6c0b2; padding: 24px; box-shadow: 8px 8px 0 #17231d; }
+      form { display: grid; gap: 16px; }
+      label { display: grid; gap: 6px; font: 700 .85rem system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+      input, button { box-sizing: border-box; width: 100%; padding: 13px 14px; border: 1px solid #17231d; font: 1rem system-ui, sans-serif; }
+      button { background: #e85d3f; color: white; cursor: pointer; font-weight: 700; }
+      button:hover { background: #c74730; }
+      #result { margin-top: 24px; min-height: 28px; font: 1rem/1.5 system-ui, sans-serif; }
+      .status { display: inline-block; margin-top: 8px; padding: 5px 9px; background: #e8c46a; font-weight: 700; }
+      .error { color: #a52b20; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Pedidos em movimento.</h1>
+      <p class="intro">Crie um pedido e acompanhe o evento atravessar DynamoDB, SNS e SQS no seu ambiente LocalStack.</p>
+      <section>
+        <form id="order-form">
+          <label>Cliente <input name="customerId" value="customer-001" required></label>
+          <label>Valor <input name="amount" type="number" min="0.01" step="0.01" value="149.90" required></label>
+          <button type="submit">Criar pedido</button>
+        </form>
+        <div id="result" aria-live="polite"></div>
+      </section>
+    </main>
+    <script>
+      const form = document.querySelector("#order-form");
+      const result = document.querySelector("#result");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        result.textContent = "Criando pedido...";
+        const data = Object.fromEntries(new FormData(form));
+        data.amount = Number(data.amount);
+        const response = await fetch("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        const order = await response.json();
+        if (!response.ok) return showError(order.error);
+        result.innerHTML = `Pedido <strong>${order.orderId}</strong><br><span class="status">${order.status}</span>`;
+        watchOrder(order.orderId);
+      });
+
+      async function watchOrder(orderId) {
+        for (let attempt = 0; attempt < 10; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          const response = await fetch(`/orders/${orderId}`);
+          const order = await response.json();
+          result.innerHTML = `Pedido <strong>${order.orderId}</strong><br><span class="status">${order.status}</span>`;
+          if (order.status === "PROCESSED") return;
+        }
+      }
+
+      function showError(message) {
+        result.innerHTML = `<span class="error">${message}</span>`;
+      }
+    </script>
+  </body>
+</html>

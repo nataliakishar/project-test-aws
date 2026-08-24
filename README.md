@@ -78,6 +78,25 @@ Rode o fluxo completo:
 cmd /c npm run test:flow
 ```
 
+## Interface local
+
+Com o LocalStack ativo e os recursos preparados, inicie a API e a interface:
+
+```powershell
+cmd /c npm run bootstrap
+cmd /c npm run dev
+```
+
+Abra `http://localhost:3000`. Preencha cliente e valor e clique em **Criar pedido**. A interface chama a API Node.js, o pedido e o evento passam por DynamoDB, SNS e SQS, e o worker atualiza o status para `PROCESSED`.
+
+Para verificar a API diretamente:
+
+```powershell
+curl http://localhost:3000/health
+```
+
+O servidor local representa a futura camada de API Gateway + Lambda. Nesta etapa, ele roda como um processo Node.js no Codespace; o deploy desses componentes na AWS sera feito separadamente, passo a passo.
+
 ## Partes importantes
 
 - O README com a arquitetura
