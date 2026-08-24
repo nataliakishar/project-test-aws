@@ -5,12 +5,13 @@ import {
   ReceiveMessageCommand
 } from "@aws-sdk/client-sqs";
 import { dynamo, sqs } from "../src/aws-clients.mjs";
-import { handler as createOrder } from "../src/handlers/create-order.mjs";
-import { handler as processOrder } from "../src/handlers/process-order.mjs";
 
 const resources = JSON.parse(await readFile(".localstack/resources.json", "utf8"));
 process.env.TABLE_NAME = resources.tableName;
 process.env.ORDER_EVENTS_TOPIC_ARN = resources.topicArn;
+
+const { handler: createOrder } = await import("../src/handlers/create-order.mjs");
+const { handler: processOrder } = await import("../src/handlers/process-order.mjs");
 
 const response = await createOrder({
   body: JSON.stringify({
