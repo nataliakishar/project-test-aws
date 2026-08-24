@@ -1,0 +1,18 @@
+{
+  "name": "project-test-aws",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Projeto serverless local com Lambda, DynamoDB, SNS, SQS e CloudWatch usando LocalStack.",
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap-localstack.mjs",
+    "test:flow": "node scripts/test-flow.mjs",
+    "demo": "npm run bootstrap && npm run test:flow"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.637.0",
+    "@aws-sdk/client-sns": "^3.637.0",
+    "@aws-sdk/client-sqs": "^3.637.0",
+    "@aws-sdk/lib-dynamodb": "^3.637.0"
+  }
+}

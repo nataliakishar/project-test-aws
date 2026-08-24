@@ -1,0 +1,10 @@
+node_modules/
+.env
+.localstack/
+volume/
+*.log
+node_modules/
+.env
+.localstack/
+volume/
+npm-debug.log*
