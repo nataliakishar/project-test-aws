@@ -32,6 +32,12 @@ Cliente
 - Docker Desktop
 - LocalStack CLI (`lstk`) ou Docker Compose
 
+> O Docker precisa estar em execucao e com suporte a containers Linux. No Windows, isso normalmente requer virtualizacao habilitada e o backend WSL 2.
+
+### Alternativa sem Docker local
+
+Se o computador nao puder executar virtualizacao, abra este repositorio em um GitHub Codespace ou em outra maquina com Docker. Os comandos abaixo devem ser executados nesse ambiente remoto.
+
 > No Windows, se o PowerShell bloquear `npm.ps1`, use os comandos com `cmd /c`.
 
 ## Setup
@@ -72,11 +78,11 @@ Rode o fluxo completo:
 cmd /c npm run test:flow
 ```
 
-## O que mostrar para o recrutador
+## Partes importantes
 
 - O README com a arquitetura
 - O codigo das Lambdas
 - O script de bootstrap criando recursos AWS-like
 - O output do `npm run test:flow`
 - Um print do LocalStack mostrando DynamoDB, SNS e SQS
-- Uma explicacao curta: "Nao usei uma conta AWS real por restricao de cartao, entao simulei a arquitetura com LocalStack, mantendo os mesmos conceitos e SDKs da AWS."
+- Uma explicacao curta: "Nao usei uma conta AWS real; simulei a arquitetura com LocalStack, mantendo os mesmos conceitos e SDKs da AWS."
